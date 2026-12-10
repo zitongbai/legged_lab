@@ -1,85 +1,135 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 [build-system]
-requires = ["setuptools", "toml"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.12.6,<0.13"]
+build-backend = "uv_build"
 
-[tool.isort]
+[project]
+name = "legged_lab"
+version = "0.1.0"
+description = "Isaac Lab environments for legged_lab."
+readme = "README.md"
+license = { file = "LICENCE" }
+authors = [{ name = "Isaac Lab Project Developers" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "isaaclab[rsl-rl]==3.0.0",
+    "h5py>=3.8",
+    "pyyaml>=6.0",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+]
 
-atomic = true
-profile = "black"
-line_length = 120
-py_version = 311
-skip_glob = ["docs/*", "logs/*"]
-group_by_package = true
+[project.entry-points."isaaclab.tasks"]
+"legged_lab" = "legged_lab.tasks"
 
-sections = [
-    "FUTURE",
-    "STDLIB",
-    "THIRDPARTY",
-    "ISAACLABPARTY",
-    "FIRSTPARTY",
-    "LOCALFOLDER",
+[project.optional-dependencies]
+isaacsim = ["isaaclab[isaacsim]==3.0.0"]
+motion-data = ["lerobot[dataset]~=0.6.1"]
+ov = ["isaaclab[ov]==3.0.0"]
+ovphysx = ["isaaclab[ovphysx]==3.0.0"]
+ovrtx = ["isaaclab[ovrtx]==3.0.0"]
+video = ["isaaclab[video]==3.0.0"]
+viser = [
+    "isaaclab[viser]==3.0.0",
+    "lxml>=6.0,<7.0",
+    "yourdfpy>=0.0.53,<1.0.0",
 ]
-extra_standard_library = [
-    "numpy",
-    "h5py",
-    "open3d",
-    "torch",
-    "tensordict",
-    "bpy",
-    "matplotlib",
-    "gymnasium",
-    "gym",
-    "scipy",
-    "hid",
-    "yaml",
-    "prettytable",
-    "toml",
-    "trimesh",
-    "tqdm",
-    "psutil",
+
+[dependency-groups]
+dev = ["codespell>=2.4", "pre-commit>=4.2", "pytest>=8.3", "ruff>=0.11", "shapely>=2.1"]
+
+[tool.uv]
+index-strategy = "unsafe-best-match"
+prerelease = "allow"
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
-known_thirdparty = [
-    "isaacsim.core.api",
-    "omni.replicator.core",
-    "pxr",
-    "omni.kit.*",
-    "warp",
-    "carb",
-    "Semantics",
+override-dependencies = [
+    # Retain LeRobot's bounds while overriding optional runtime pins.
+    "numpy>=2,<2.3",
+    "mujoco~=3.12.0",
+    "mujoco-warp~=3.12.0",
+    "newton[sim]==1.6.1",
+    "newton-usd-schemas>=0.5.0",
+    "usd-exchange==3.0.1",
+    "usd-optimize~=1.3.1",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "packaging>=24.2,<26",
+    "urllib3>=2.8.0",
 ]
-known_isaaclabparty = [
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+[tool.uv.build-backend]
+module-name = "legged_lab"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["legged_lab"]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
     "isaaclab",
-    "isaaclab_tasks",
-    "isaaclab_assets",
-    "isaaclab_mimic",
-    "isaaclab_rl"
+    "isaaclab-rl",
+    "isaaclab-tasks",
+    "isaaclab-assets",
+    "first-party",
+    "local-folder",
 ]
 
-# Modify the following to include the package names of your first-party code
-known_firstparty = "legged_lab"
-known_local_folder = "config"
+[tool.ruff.lint.isort.sections]
+isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
+"isaaclab-rl" = ["isaaclab_rl"]
+"isaaclab-tasks" = ["isaaclab_tasks"]
+"isaaclab-assets" = ["isaaclab_assets"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401", "F403"]
+"**/__init__.pyi" = ["F401", "F403"]
+"scripts/**/*.py" = ["E402"]
+
+[tool.ruff.format]
+docstring-code-format = true
 
 [tool.pyright]
+include = ["src", "scripts", "tests"]
+exclude = ["**/__pycache__", "**/logs", ".git", ".venv", ".vscode"]
+typeCheckingMode = "off"
 
-exclude = [
-    "**/__pycache__",
-    "**/docs",
-    "**/logs",
-    ".git",
-    ".vscode",
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "unit: test exercises isolated logic and does not launch the simulator",
+    "integration: test drives the simulator/scene/environment end-to-end",
+    "smoke: tests for core installation, task, and RL functionality",
+    "kitless: test must pass inside the Kit-less container, which has no Isaac Sim runtime",
 ]
 
-typeCheckingMode = "off"
-pythonVersion = "3.11"
-pythonPlatform = "Linux"
-enableTypeIgnoreComments = true
+[tool.codespell]
+skip = "*.usd,*.usda,*.usdc,*.json,*.onnx,*.pt,*.mp4,*.data,uv.lock,logs"
 
-# This is required as the CI pre-commit does not download the module (i.e. numpy, torch, prettytable)
-# Therefore, we have to ignore missing imports
-reportMissingImports = "none"
-# This is required to ignore for type checks of modules with stubs missing.
-reportMissingModuleSource = "none" # -> most common: prettytable in mdp managers
+[[tool.uv.index]]
+url = "https://pypi.nvidia.com"
+explicit = false
 
-reportGeneralTypeIssues = "none"       # -> raises 218 errors (usage of literal MISSING in dataclasses)
-reportOptionalMemberAccess = "warning" # -> raises 8 errors
-reportPrivateUsage = "warning"
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

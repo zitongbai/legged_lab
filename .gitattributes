@@ -1,8 +1,4 @@
-# copied and modified from https://github.com/NVIDIA/warp/blob/main/.gitattributes
 * text=auto
-*.sh text eol=LF
-# copied from https://github.com/isaac-sim/IsaacLab/blob/main/.gitattributes
-*.usd filter=lfs diff=lfs merge=lfs -text
 *.dae filter=lfs diff=lfs merge=lfs -text
 *.mtl filter=lfs diff=lfs merge=lfs -text
 *.obj filter=lfs diff=lfs merge=lfs -text
@@ -11,9 +7,17 @@
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.psd filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
-*.usda filter=lfs diff=lfs merge=lfs -text
 *.hdr filter=lfs diff=lfs merge=lfs -text
+*.usd filter=lfs diff=lfs merge=lfs -text
+*.usda filter=lfs diff=lfs merge=lfs -text
+*.usdc filter=lfs diff=lfs merge=lfs -text
+*.usdz filter=lfs diff=lfs merge=lfs -text
 *.pt filter=lfs diff=lfs merge=lfs -text
+*.onnx filter=lfs diff=lfs merge=lfs -text
 *.jit filter=lfs diff=lfs merge=lfs -text
-source/legged_lab/legged_lab/data/MotionData/** filter=lfs diff=lfs merge=lfs -text
-source/legged_lab/legged_lab/data/Robots/** filter=lfs diff=lfs merge=lfs -text
+*.hdf5 filter=lfs diff=lfs merge=lfs -text
+datasets/lerobotv3_data/g1_amp_motiondecode_50hz/** filter=lfs diff=lfs merge=lfs -text
+
+*.bat text eol=crlf
+*.sh text eol=lf
+*.[sS][tT][lL] filter=lfs diff=lfs merge=lfs -text

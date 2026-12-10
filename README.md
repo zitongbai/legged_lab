@@ -1,12 +1,12 @@
 # 🤖 Legged Lab
 
-[![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html)
-[![Isaac Lab](https://img.shields.io/badge/IsaacLab-2.3.2-silver)](https://isaac-sim.github.io/IsaacLab/v2.3.2/index.html)
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
+[![Newton](https://img.shields.io/badge/Physics-Newton-silver.svg)](https://github.com/newton-physics/newton)
+[![Isaac Lab](https://img.shields.io/badge/IsaacLab-3.0.0-silver)](https://github.com/isaac-sim/IsaacLab/releases/tag/v3.0.0)
+[![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://docs.python.org/3/whatsnew/3.12.html)
 [![Linux platform](https://img.shields.io/badge/platform-linux--64-orange.svg)](https://releases.ubuntu.com/20.04/)
 [![Windows platform](https://img.shields.io/badge/platform-windows--64-orange.svg)](https://www.microsoft.com/en-us/)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
-[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/license/mit)
+[![License](https://img.shields.io/badge/license-Apache--2.0-yellow.svg)](LICENCE)
 
 ## Table of Contents
 
@@ -16,7 +16,6 @@
 - [Installation](#installation)
   - [Prerequisites](#prerequisites)
   - [Setup Steps](#setup-steps)
-  - [Docker Usage (Dockerfile + Bash Scripts)](#docker-usage)
 - [Usage](#usage)
   - [Prepare Motion Data](#prepare-motion-data)
   - [Training & Play](#training-and-play)
@@ -26,12 +25,12 @@
 <a id="overview"></a>
 ## 📖 Overview
 
-This repository is an extension for legged robot reinforcement learning based on Isaac Lab, which allows to develop in an isolated environment, outside of the core Isaac Lab repository. The RL algorithm is based on a [forked RSL-RL library](https://github.com/zitongbai/rsl_rl/tree/feature/amp).
+This repository is an extension for legged robot reinforcement learning based on Isaac Lab, which allows to develop in an isolated environment, outside of the core Isaac Lab repository. The AMP algorithm extends [RSL-RL](https://github.com/leggedrobotics/rsl_rl) and runs on the Newton MJWarp physics backend by default.
 
 **Key Features:**
 
-- `DeepMimic` for humanoid robots, including Unitree G1.
 - `AMP` Adversarial Motion Priors (AMP) for humanoid robots, including Unitree G1. We suggest retargeting the human motion data by [GMR](https://github.com/YanjieZe/GMR).
+- `Perceptive AMP` for Unitree G1 on flat tiles, rough ground, and slopes. The policy uses a torso height scan alongside proprioception.
 
 <a id="demo"></a>
 ## Demo
@@ -43,6 +42,7 @@ https://github.com/user-attachments/assets/ed84a8a3-f349-44ac-9cfd-2baab2265a25
 <a id="news-updates"></a>
 ## 🔥 News & Updates
 
+- 2026/12/09: Migrate G1 AMP to Isaac Lab 3.0.0 and Newton. Add perceptive AMP and LeRobot v3 motion data.
 - 2026/06/30: Adapt to Isaac Lab v2.3.2. Fix `pretrained_checkpoint` import path (`isaaclab.utils` → `isaaclab_rl.utils`).
 - 2026/02/09: Add Dockerfile + bash script workflow, including host path requirement for local `rsl_rl`.
 - 2025/12/16: Test in Isaac Lab 2.3.1 and RSL-RL 3.2.0.
@@ -61,14 +61,15 @@ https://github.com/user-attachments/assets/ed84a8a3-f349-44ac-9cfd-2baab2265a25
 <a id="prerequisites"></a>
 ### Prerequisites
 
-- **Isaac Lab**: Ensure you have installed Isaac Lab `v2.3.2`. Follow the [official guide](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/index.html).
+- **uv**: Install [uv](https://docs.astral.sh/uv/) to set up Python 3.12 and Isaac Lab 3.0.0.
+- **GPU**: Use an NVIDIA GPU with a CUDA 13-compatible driver for training.
 - **Git LFS**: Required for downloading large model files.
 
 <a id="setup-steps"></a>
 ### Setup Steps
 
 1.  **Clone the Repository**
-    Clone this repository *outside* your existing `IsaacLab` directory to maintain isolation.
+    Clone this repository into its own directory.
 
     ```bash
     # Option 1: HTTPS
@@ -84,86 +85,31 @@ https://github.com/user-attachments/assets/ed84a8a3-f349-44ac-9cfd-2baab2265a25
     Install and initialize `git-lfs` on your machine (one-time), then pull large assets (USD models and motion data) for this repository.
 
     ```bash
-    git lfs install
+    git lfs install --local
     git lfs pull
     ```
 
 3.  **Install the Package**
-    Use the Python interpreter associated with your Isaac Lab installation.
+    From the repository root, install the official Isaac Lab wheel, RSL-RL, and motion tools in a local `.venv`.
 
     ```bash
-    python -m pip install -e source/legged_lab
+    uv sync --locked --extra motion-data --extra video --extra viser
     ```
 
-4.  **Install RSL-RL (Forked Version)**
-    We use a customized version of `rsl_rl` to support advanced features like AMP.
+4.  **Check the Installation**
 
     ```bash
-    # Clone outside of IsaacLab and legged_lab directories
-    git clone -b feature/amp https://github.com/zitongbai/rsl_rl.git
-
-    cd rsl_rl
-    python -m pip install -e .
+    uv run isaaclab list_envs --keyword LeggedLab
     ```
 
-<a id="docker-usage"></a>
-### Docker Usage (Dockerfile + Bash Scripts)
+    You should see `LeggedLab-Amp-G1` and `LeggedLab-Amp-Perceptive-G1`.
 
-If you use the provided Docker workflow, the container will mount local source code and install packages automatically at startup.
+    On shared Linux servers, if the Isaac Lab asset cache under `/tmp` belongs to another account, select a writable directory before training:
 
-#### Host directory requirement for `rsl_rl`
-
-By default, `docker/.env.base` expects `rsl_rl` to be placed next to `legged_lab`:
-
-```text
-.../lab_dev/
-├── legged_lab/
-└── rsl_rl/
-```
-
-If your `rsl_rl` is somewhere else, update `RSL_RL_PATH` in `docker/.env.base`.
-
-By default, Isaac Sim caches, logs, data, and documents use the official Docker directory layout under `~/docker/isaac-sim`.
-
-#### Build image
-
-```bash
-bash docker/build.sh
-```
-
-#### Start container
-
-```bash
-# xhost +
-bash docker/run.sh
-```
-
-At startup, the container will:
-- overwrite `.vscode/settings.json` with the container's built-in VS Code settings
-- install mounted `rsl_rl` in editable mode (`/workspace/rsl_rl`)
-- install mounted `legged_lab` in editable mode (`/workspace/legged_lab/source/legged_lab`)
-
-#### Enter container
-
-```bash
-bash docker/enter.sh
-```
-
-Default working directory is `/workspace/legged_lab`.
-
-#### Stop / remove container
-
-```bash
-bash docker/stop.sh
-```
-
-#### Rebuild image after Dockerfile changes
-
-```bash
-bash docker/stop.sh
-bash docker/build.sh
-bash docker/run.sh
-```
+    ```bash
+    mkdir -p -m 700 "$PWD/temp/isaaclab-tmp"
+    export TMPDIR="$PWD/temp/isaaclab-tmp"
+    ```
 
 <a id="usage"></a>
 ## 🚀 Usage
@@ -171,56 +117,28 @@ bash docker/run.sh
 <a id="prepare-motion-data"></a>
 ### 1. Prepare Motion Data
 
-We have already provided some off-the-shelf motion data in the `source/legged_lab/legged_lab/data/MotionData` folder for testing.
+We have already provided 160 MotionDecode clips at 50 Hz in the `datasets/lerobotv3_data/g1_amp_motiondecode_50hz/` folder for training. To preview the bundled motions in Viser, run:
+
+```bash
+uv run --extra motion-data --extra viser python scripts/motion_lib/viewer.py \
+    --dataset lerobotv3_data/g1_amp_motiondecode_50hz
+```
 
 If you want to add more motion data, you can do so by following the steps below.
 
-1. Retarget human motion data to the robot model. We recommend using [GMR](https://github.com/YanjieZe/GMR) for retargeting human motion data.
-2. Put the retargeted motion data in the `temp/gmr_data` folder.
-3. Use a helper script to convert the motion data to the required format:
+1. Prepare G1 motion files in LAFAN1 or MotionDecode format. Set the source root and motion selection in the corresponding YAML under `scripts/motion_lib/config/`.
+2. Use a helper script to convert the motion data to LeRobot v3. For example, for MotionDecode:
 
     ```bash
-    python scripts/tools/retarget/dataset_retarget.py \
-        --robot g1 \
-        --input_dir temp/gmr_data/ \
-        --output_dir temp/lab_data/ \
-        --config_file scripts/tools/retarget/config/g1_29dof.yaml \
-        --loop clamp
+    uv run --extra motion-data python scripts/motion_lib/convert.py \
+        --source motiondecode --config motiondecode/g1.yaml \
+        --output local/g1_motiondecode --repo-id legged-lab/g1-motiondecode
     ```
-4. Move the converted data from `temp/lab_data` to `source/legged_lab/legged_lab/data/MotionData`, and set the `MotionDataCfg` in the config file, e.g., `source/legged_lab/legged_lab/tasks/locomotion/amp/config/g1/g1_amp_env_cfg.py`.
 
-Please refer to the comments in the script for more details about the arguments, and refer to `scripts/tools/retarget/gmr_to_lab.py` for the data format used in this repository.
+3. Set the motion source in [AmpMotionDataCfg](src/legged_lab/tasks/amp/config/g1/env_cfg.py) to your dataset. Relative dataset paths start at `datasets/`.
 
 <a id="training-and-play"></a>
 ### 2. Training & Play
-
-#### 🎭 DeepMimic
-
-<details>
-<summary>Train</summary>
-
-To train the DeepMimic algorithm, you can run the following command:
-
-```bash
-python scripts/rsl_rl/train.py --task LeggedLab-Isaac--Deepmimic-G1-v0 --headless --max_iterations 50000
-```
-
-The `max_iterations` can be adjusted based on your needs. For more details about the arguments, run `python scripts/rsl_rl/train.py -h`.
-
-</details>
-
-<details>
-<summary>Play</summary>
-
-You can play the trained model in a headless mode and record the video:
-
-```bash
-# replace the checkpoint path with the path to your trained model
-python scripts/rsl_rl/play.py --task LeggedLab-Isaac-Deepmimic-G1-v0 --headless --num_envs 64 --video --checkpoint logs/rsl_rl/experiment_name/run_name/model_xxx.pt
-```
-
-</details>
-
 
 #### 🏃 Adversarial Motion Priors (AMP)
 
@@ -230,28 +148,35 @@ python scripts/rsl_rl/play.py --task LeggedLab-Isaac-Deepmimic-G1-v0 --headless 
 To train the AMP algorithm, you can run the following command:
 
 ```bash
-python scripts/rsl_rl/train.py --task LeggedLab-Isaac-AMP-G1-v0 --headless --max_iterations 50000
+uv run --extra motion-data isaaclab train --rl_library rsl_rl --task LeggedLab-Amp-G1 --max_iterations 50000
 ```
 
-If you want to train it in a non-default gpu, you can pass more arguments to the command:
+To train on rough terrain, use `--task LeggedLab-Amp-Perceptive-G1`. For a quick check of either task, set `--num_envs 16 --max_iterations 2 --seed 42`.
+
+To select a different GPU:
 
 ```bash
 # replace `x` with the gpu id you want to use
-python scripts/rsl_rl/train.py --task LeggedLab-Isaac-AMP-G1-v0 --headless --max_iterations 50000 --device cuda:x agent.device=cuda:x
+CUDA_VISIBLE_DEVICES=x uv run --extra motion-data isaaclab train --rl_library rsl_rl --task LeggedLab-Amp-G1
 ```
 
-For more details about the arguments, run `python scripts/rsl_rl/train.py -h`.
+For more details about the arguments, run `uv run --extra motion-data isaaclab train --help`.
 
 </details>
 
 <details>
 <summary>Play</summary>
 
-You can play the trained model in a headless mode and record the video:
+You can play the trained model in Viser or record a video with Newton GL. Use the same task ID as the checkpoint:
 
 ```bash
 # replace the checkpoint path with the path to your trained model
-python scripts/rsl_rl/play.py --task LeggedLab-Isaac-AMP-G1-v0 --headless --num_envs 64 --video --checkpoint logs/rsl_rl/experiment_name/run_name/model_xxx.pt
+CHECKPOINT=/absolute/path/to/model.pt
+uv run --extra motion-data --extra viser isaaclab play --rl_library rsl_rl \
+    --task LeggedLab-Amp-G1 --checkpoint "$CHECKPOINT" --num_envs 1 --viz viser --real-time
+
+uv run --extra motion-data --extra video isaaclab play --rl_library rsl_rl \
+    --task LeggedLab-Amp-G1 --checkpoint "$CHECKPOINT" --num_envs 1 --viz newton_gl --video --video_length 1000
 ```
 
 The video will be saved in the `logs/rsl_rl/experiment_name/run_name/videos/play` directory.
@@ -267,7 +192,7 @@ The video will be saved in the `logs/rsl_rl/experiment_name/run_name/videos/play
 - [x] Symmetric Reward
 - [ ] Sim2sim in mujoco
 - [ ] Add support for image observations
-- [ ] Walk in rough terrain with AMP
+- [x] Walk in rough terrain with AMP
 
 <a id="acknowledgement"></a>
 ## 🙏 Acknowledgement
@@ -279,3 +204,4 @@ We would like to express our gratitude to the following open-source projects:
 - [**AMP_for_hardware**](https://github.com/Alescontrela/AMP_for_hardware) - Inspiration for AMP implementation.
 - [**GMR**](https://github.com/YanjieZe/GMR) - Excellent motion retargeting library.
 - [**MimicKit**](https://github.com/xbpeng/MimicKit) - Reference for imitation learning.
+- [**MotionDecode**](https://huggingface.co/datasets/CMRobot/MotionDecode) - Chingmu provided the Unitree G1 motion data used to build our 50 Hz AMP demonstrations.

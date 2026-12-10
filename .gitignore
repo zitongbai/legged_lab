@@ -1,45 +1,60 @@
-# Omniverse
-**/*.dmp
-**/.thumbs
-
-# Python
-.DS_Store
-**/*.egg-info/
+# Python environments and caches
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 **/__pycache__/
-**/.pytest_cache/
-**/*.pyc
-**/*.pb
+**/*.egg-info/
+*.py[cod]
 
-# IDE
-**/.idea/
-**/.vscode/
-# Don't ignore the top-level .vscode directory as it is
-# used to configure VS Code settings
-!.vscode
+# Build artifacts
+build/
+dist/
+**/node_modules/
+*.egg
+*.whl
+*.tsbuildinfo
 
-# Outputs
-**/runs/*
-**/logs/*
-**/recordings/*
-**/output/*
-**/outputs/*
-**/videos/*
-**/wandb/*
-**/.neptune/*
-docker/artifacts/
-docker/.cache/
-*.tmp
+# Isaac Lab and training outputs
+logs/
+outputs/
+videos/
+wandb/
 
-# Isaac-Sim packman
-_isaac_sim*
-_repo
-_build
-.lastformat
+# Test and coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 
-# Temp folders
-**/temp/
-**/tmp/
+# Local datasets and scratch files
+/datasets/*
+!/datasets/lerobotv3_data/
+/datasets/lerobotv3_data/*
+!/datasets/lerobotv3_data/g1_amp_motiondecode_50hz/
+/temp/
+/.trash/
 
-# Codex local environment
-.codex/env.local.sh
+# Local editor state
+/.codex/log/
+.vscode/settings.json
+.vscode/launch.json
+pyrightconfig.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
 .agents/.local.env
+
+# Local development artifacts
+*.dmp
+*.tmp
+.thumbs
+.idea/
+.neptune/
+runs/
+recordings/
+output/
+tmp/
+.codex/env.local.sh
