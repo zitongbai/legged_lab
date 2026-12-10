@@ -30,6 +30,7 @@ from isaaclab_physx.physics import PhysxCfg
 from isaaclab_tasks.utils import PresetCfg
 
 from legged_lab.envs import ManagerBasedAmpEnvCfg
+from legged_lab.envs.mdp import follow_camera
 from legged_lab.managers import MotionDataManagerCfg, MotionDataTermCfg
 from legged_lab.motion_lib.runtime.config import LeRobotSourceCfg, MotionReadCfg
 from legged_lab.robots import UNITREE_G1_29DOF_CFG
@@ -506,3 +507,15 @@ class AmpEnvCfg(ManagerBasedAmpEnvCfg):
         self.events.add_base_mass = None
         self.events.push_robot = None
         self.episode_length_s = 10.0
+        self.events.follow_camera = EventTerm(
+            func=follow_camera,
+            mode="interval",
+            interval_range_s=(0.0, 0.0),
+            is_global_time=True,
+            params={
+                "asset_name": "robot",
+                "env_index": 0,
+                "eye_offset": (1.8, -1.8, 1.1),
+                "lookat_offset": (0.0, 0.0, 0.2),
+            },
+        )
