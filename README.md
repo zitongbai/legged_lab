@@ -39,11 +39,13 @@ Adversarial Motion Priors for Unitree G1 (`LeggedLab-Amp-G1`, `model_7400.pt`, N
 
 | Low-Speed Walk (`vx = 0.4 m/s`) | Medium-Speed Walk (`vx = 0.9 m/s`) | High-Speed Walk (`vx = 1.5 m/s`) |
 | :---: | :---: | :---: |
-| `TODO: g1_amp_low_speed_0p4.mp4` | `TODO: g1_amp_medium_speed_0p9.mp4` | `TODO: g1_amp_high_speed_1p5.mp4` |
+| https://github.com/user-attachments/assets/b1793c50-5baa-4036-9f00-f92ef3dfc925 | https://github.com/user-attachments/assets/f83f2a15-7f3b-4d04-9a60-627e762bc81f | https://github.com/user-attachments/assets/cc936e95-4c8a-4788-9a97-57c6e72b550d |
+
 
 | Sidestepping (`vy = 0.5 m/s`) | In-Place Turn (`wz = 1.2 rad/s`) |
 | :---: | :---: |
-| `TODO: g1_amp_sidestep_0p5.mp4` | `TODO: g1_amp_in_place_turn_1p2.mp4` |
+| https://github.com/user-attachments/assets/1d669723-8889-4970-8721-f4e54048da84 | https://github.com/user-attachments/assets/4ab0ee33-cc00-4cb8-93c4-c885f465d459 |
+
 
 <!-- Tip: When embedding uploaded GitHub user-attachments URLs inside Markdown table cells, use <video src="https://github.com/user-attachments/assets/..." controls></video> and check the GitHub Preview tab. -->
 
