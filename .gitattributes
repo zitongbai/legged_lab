@@ -17,6 +17,7 @@
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
 datasets/lerobotv3_data/g1_amp_motiondecode_50hz/** filter=lfs diff=lfs merge=lfs -text
+datasets/lerobotv3_data/g1_amp_motiondecode_50hz/README.md !filter !diff !merge text
 
 *.bat text eol=crlf
 *.sh text eol=lf
