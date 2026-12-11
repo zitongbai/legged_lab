@@ -35,9 +35,17 @@ This repository is an extension for legged robot reinforcement learning based on
 <a id="demo"></a>
 ## Demo
 
-* Adversarial Motion Priors for Unitree G1:
+Adversarial Motion Priors for Unitree G1 (`LeggedLab-Amp-G1`, `model_7400.pt`, Newton MJWarp):
 
-https://github.com/user-attachments/assets/ed84a8a3-f349-44ac-9cfd-2baab2265a25
+| Low-Speed Walk (`vx = 0.4 m/s`) | Medium-Speed Walk (`vx = 0.9 m/s`) | High-Speed Walk (`vx = 1.5 m/s`) |
+| :---: | :---: | :---: |
+| `TODO: g1_amp_low_speed_0p4.mp4` | `TODO: g1_amp_medium_speed_0p9.mp4` | `TODO: g1_amp_high_speed_1p5.mp4` |
+
+| Sidestepping (`vy = 0.5 m/s`) | In-Place Turn (`wz = 1.2 rad/s`) |
+| :---: | :---: |
+| `TODO: g1_amp_sidestep_0p5.mp4` | `TODO: g1_amp_in_place_turn_1p2.mp4` |
+
+<!-- Tip: When embedding uploaded GitHub user-attachments URLs inside Markdown table cells, use <video src="https://github.com/user-attachments/assets/..." controls></video> and check the GitHub Preview tab. -->
 
 <a id="news-updates"></a>
 ## 🔥 News & Updates
