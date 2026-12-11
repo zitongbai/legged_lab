@@ -35,19 +35,15 @@ This repository is an extension for legged robot reinforcement learning based on
 <a id="demo"></a>
 ## Demo
 
-Adversarial Motion Priors for Unitree G1 (`LeggedLab-Amp-G1`, `model_7400.pt`, Newton MJWarp):
+Adversarial Motion Priors for Unitree G1 (`LeggedLab-Amp-G1`, `model_10200.pt`, Newton MJWarp):
 
 | Low-Speed Walk (`vx = 0.4 m/s`) | Medium-Speed Walk (`vx = 0.9 m/s`) | High-Speed Walk (`vx = 1.5 m/s`) |
 | :---: | :---: | :---: |
-| https://github.com/user-attachments/assets/b1793c50-5baa-4036-9f00-f92ef3dfc925 | https://github.com/user-attachments/assets/f83f2a15-7f3b-4d04-9a60-627e762bc81f | https://github.com/user-attachments/assets/cc936e95-4c8a-4788-9a97-57c6e72b550d |
-
+| <video src="https://github.com/user-attachments/assets/b1793c50-5baa-4036-9f00-f92ef3dfc925" width="280" controls></video> | <video src="https://github.com/user-attachments/assets/f83f2a15-7f3b-4d04-9a60-627e762bc81f" width="280" controls></video> | <video src="https://github.com/user-attachments/assets/cc936e95-4c8a-4788-9a97-57c6e72b550d" width="280" controls></video> |
 
 | Sidestepping (`vy = 0.5 m/s`) | In-Place Turn (`wz = 1.2 rad/s`) |
 | :---: | :---: |
-| https://github.com/user-attachments/assets/1d669723-8889-4970-8721-f4e54048da84 | https://github.com/user-attachments/assets/4ab0ee33-cc00-4cb8-93c4-c885f465d459 |
-
-
-<!-- Tip: When embedding uploaded GitHub user-attachments URLs inside Markdown table cells, use <video src="https://github.com/user-attachments/assets/..." controls></video> and check the GitHub Preview tab. -->
+| <video src="https://github.com/user-attachments/assets/1d669723-8889-4970-8721-f4e54048da84" width="280" controls></video> | <video src="https://github.com/user-attachments/assets/4ab0ee33-cc00-4cb8-93c4-c885f465d459" width="280" controls></video> |
 
 <a id="news-updates"></a>
 ## 🔥 News & Updates
@@ -186,7 +182,7 @@ uv run --extra motion-data --extra viser isaaclab play --rl_library rsl_rl \
     --task LeggedLab-Amp-G1 --checkpoint "$CHECKPOINT" --num_envs 1 --viz viser --real-time
 
 uv run --extra motion-data --extra video isaaclab play --rl_library rsl_rl \
-    --task LeggedLab-Amp-G1 --checkpoint "$CHECKPOINT" --num_envs 1 --viz newton_gl --video --video_length 1000
+    --task LeggedLab-Amp-G1 --checkpoint "$CHECKPOINT" --num_envs 1 --viz newton_gl --video --video_length 500
 ```
 
 The video will be saved in the `logs/rsl_rl/experiment_name/run_name/videos/play` directory.
